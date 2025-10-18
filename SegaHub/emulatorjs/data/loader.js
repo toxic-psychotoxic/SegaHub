@@ -10,10 +10,13 @@
         "compression.js"
     ];
 
+    // ✅ Указываем правильный путь для GitHub Pages
+    window.EJS_pathtodata = "emulatorjs/data/";
+
     const folderPath = (path) => path.substring(0, path.length - path.split("/").pop().length);
     let scriptPath = (typeof window.EJS_pathtodata === "string") ? window.EJS_pathtodata : folderPath((new URL(document.currentScript.src)).pathname);
     if (!scriptPath.endsWith("/")) scriptPath += "/";
-    //console.log(scriptPath);
+
     function loadScript(file) {
         return new Promise(function(resolve) {
             let script = document.createElement("script");
@@ -29,9 +32,9 @@
             script.onload = resolve;
             script.onerror = () => {
                 filesmissing(file).then(e => resolve());
-            }
+            };
             document.head.appendChild(script);
-        })
+        });
     }
 
     function loadStyle(file) {
@@ -48,15 +51,23 @@
             css.onload = resolve;
             css.onerror = () => {
                 filesmissing(file).then(e => resolve());
-            }
+            };
             document.head.appendChild(css);
-        })
+        });
     }
 
     async function filesmissing(file) {
         console.error("Failed to load " + file);
         let minifiedFailed = file.includes(".min.") && !file.includes("socket");
-        console[minifiedFailed ? "warn" : "error"]("Failed to load " + file + " beacuse it's likly that the minified files are missing.\nTo fix this you have 3 options:\n1. You can download the zip from the latest release here: https://github.com/EmulatorJS/EmulatorJS/releases/latest - Stable\n2. You can download the zip from here: https://cdn.emulatorjs.org/latest/data/emulator.min.zip and extract it to the data/ folder. (easiest option) - Beta\n3. You can build the files by running `npm i && npm run build` in the data/minify folder. (hardest option) - Beta\nNote: you will probably need to do the same for the cores, extract them to the data/cores/ folder.");
+        console[minifiedFailed ? "warn" : "error"](
+            "Failed to load " + file +
+            " because it's likely that the minified files are missing.\n" +
+            "To fix this you have 3 options:\n" +
+            "1. Download the zip from the latest release: https://github.com/EmulatorJS/EmulatorJS/releases/latest\n" +
+            "2. Download the beta zip: https://cdn.emulatorjs.org/latest/data/emulator.min.zip and extract it to data/.\n" +
+            "3. Build the files manually with `npm i && npm run build` in data/minify."
+        );
+
         if (minifiedFailed) {
             console.log("Attempting to load non-minified files");
             if (file === "emulator.min.js") {
@@ -78,6 +89,7 @@
         await loadScript("emulator.min.js");
         await loadStyle("emulator.min.css");
     }
+
     const config = {};
     config.gameUrl = window.EJS_gameUrl;
     config.dataPath = scriptPath;
@@ -132,9 +144,11 @@
     let systemLang;
     try {
         systemLang = Intl.DateTimeFormat().resolvedOptions().locale;
-    } catch(e) {} //Ignore
+    } catch(e) {} 
+
     const defaultLangs = ["en", "en-US"];
     const isDefaultLang = (lang) => defaultLangs.includes(lang);
+
     if ((typeof window.EJS_language === "string" && !isDefaultLang(window.EJS_language)) || (systemLang && window.EJS_disableAutoLang !== false)) {
         const language = window.EJS_language || systemLang;
         const autoLang = !window.EJS_language && typeof systemLang === "string";
@@ -186,24 +200,13 @@
 
     window.EJS_emulator = new EmulatorJS(EJS_player, config);
     window.EJS_adBlocked = (url, del) => window.EJS_emulator.adBlocked(url, del);
-    if (typeof window.EJS_ready === "function") {
-        window.EJS_emulator.on("ready", window.EJS_ready);
-    }
-    if (typeof window.EJS_onGameStart === "function") {
-        window.EJS_emulator.on("start", window.EJS_onGameStart);
-    }
-    if (typeof window.EJS_onLoadState === "function") {
-        window.EJS_emulator.on("loadState", window.EJS_onLoadState);
-    }
-    if (typeof window.EJS_onSaveState === "function") {
-        window.EJS_emulator.on("saveState", window.EJS_onSaveState);
-    }
-    if (typeof window.EJS_onLoadSave === "function") {
-        window.EJS_emulator.on("loadSave", window.EJS_onLoadSave);
-    }
-    if (typeof window.EJS_onSaveSave === "function") {
-        window.EJS_emulator.on("saveSave", window.EJS_onSaveSave);
-    }
+
+    if (typeof window.EJS_ready === "function") window.EJS_emulator.on("ready", window.EJS_ready);
+    if (typeof window.EJS_onGameStart === "function") window.EJS_emulator.on("start", window.EJS_onGameStart);
+    if (typeof window.EJS_onLoadState === "function") window.EJS_emulator.on("loadState", window.EJS_onLoadState);
+    if (typeof window.EJS_onSaveState === "function") window.EJS_emulator.on("saveState", window.EJS_onSaveState);
+    if (typeof window.EJS_onLoadSave === "function") window.EJS_emulator.on("loadSave", window.EJS_onLoadSave);
+    if (typeof window.EJS_onSaveSave === "function") window.EJS_emulator.on("saveSave", window.EJS_onSaveSave);
     if (typeof window.EJS_onSaveUpdate === "function") {
         window.EJS_emulator.on("saveUpdate", window.EJS_onSaveUpdate);
         window.EJS_emulator.enableSaveUpdateEvent();
